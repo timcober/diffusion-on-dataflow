@@ -1,0 +1,43 @@
+<section id="dataflow">
+<h2>Follow a tile through a core</h2>
+<p>A matrix is processed in small tiles. A reader brings input tiles into local memory. Compute code consumes them and produces new tiles. A writer drains the output buffer. Circular buffers let these three tasks overlap.</p>
+<div class="flow" aria-label="Tile path"><span>Read</span> → <span>Compute</span> → <span>Write</span></div>
+<p>If the reader falls behind, the compute unit waits for input. If the writer falls behind, the output buffer fills. Either can limit throughput even with a fast matrix multiply.</p>
+</section>
+<section id="fusion">
+<h2>What does fusion save?</h2>
+<p>Suppose a matrix multiply creates a gradient and a second operation adds it to a running total. Writing that intermediate to device memory and reading it back costs bandwidth. A fused kernel can keep the intermediate local.</p>
+<details class="method"><summary>Why a fused result can change</summary><p>Storing an intermediate in reduced precision rounds it. If fusion keeps a wider value in a register, the next operation sees different input bits. Check the original rounding point before attributing a speed change to data movement alone.</p></details>
+</section>
+<section id="timing">
+<h2>Where does the saving go?</h2>
+<p>Measure the isolated operation, then repeat with the full graph and its live buffers. Record clock, waiting time and transfers. Inspect the slowest pipeline stage. Its work can hide a saving elsewhere.</p>
+</section>
+<section id="roof">
+<h2>Will twice the compute help?</h2>
+<p>Imagine a kernel that does 20 floating-point operations for each byte it reads or writes. At 2 TB/s it can reach at most 40 TFLOP/s, even if the chip can compute 100 TFLOP/s. Try doubling the compute peak. Then increase data reuse by moving the intensity slider.</p>
+<div class="demo" id="roofline" hidden>
+  <div class="space"><span class="label">Model · upper bound</span><strong id="bound" role="status"></strong></div>
+  <svg viewBox="0 0 470 280" aria-hidden="true">
+    <g stroke="var(--edge)"><line x1="45" x2="445" y1="30" y2="30"/><line x1="45" x2="445" y1="130" y2="130"/><line x1="45" x2="445" y1="230" y2="230"/><line x1="45" x2="45" y1="30" y2="230"/></g>
+    <g fill="var(--muted)" font-size="16"><text x="45" y="18">TFLOP/s</text><text x="4" y="36">200</text><text x="4" y="136">100</text><text x="24" y="236">0</text><text x="40" y="253">0</text><text x="245" y="253" text-anchor="middle">50</text><text x="445" y="253" text-anchor="end">100</text><text x="245" y="275" text-anchor="middle">FLOP per byte</text></g>
+    <polyline fill="none" stroke="var(--cyan)" stroke-width="4"/>
+    <path stroke="var(--gold)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+    <circle r="8" fill="var(--gold)" stroke="var(--bg)" stroke-width="2"/>
+  </svg>
+  <label for="intensity">Intensity (FLOP/byte)</label>
+  <input id="intensity" type="range" min="1" max="100" value="20"><output for="intensity"></output>
+  <label for="bandwidth">Bandwidth (TB/s)</label>
+  <input id="bandwidth" type="range" min="1" max="5" value="2"><output for="bandwidth"></output>
+  <label for="peak">Compute peak (TFLOP/s)</label>
+  <input id="peak" type="range" min="10" max="200" step="10" value="100"><output for="peak"></output>
+  <p id="why" role="status"></p>
+  <button class="step">Reset example</button>
+</div>
+<details class="method"><summary>Check the calculation</summary><p>Multiply bandwidth in TB/s by intensity in FLOP/byte. Compare this rate with the compute peak in TFLOP/s and take the smaller value. The gold dot marks that bound. The values illustrate a hypothetical device. Real kernels can fall below the line due to synchronization, traffic patterns or idle cores.</p></details>
+</section>
+<section id="judge">
+<h2>How do we check generated code?</h2>
+<p>Kachelofen separates kernel development from the judge that compares outputs to a reference. Deliberately faulty candidates test whether the judge catches a mistake. A CPU check, a simulator comparison and a chip run each answer different questions.</p>
+<p><a href="reproduce.html#controls">Inspect the checks before interpreting speed →</a></p>
+</section>

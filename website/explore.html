@@ -1,0 +1,26 @@
+<section id="generate">
+<h2>Recover a sentence</h2>
+<p>A masked diffusion model starts with missing tokens. In each round it can fill several gaps using the context it has so far. A left-to-right decoder commits to one token at a time.</p>
+<div class="demo" id="sentence">
+  <div class="space"><h3>One sentence, two orders</h3><span class="label">Illustration</span></div>
+  <div class="switch" hidden>
+    <button aria-pressed="true">Masked diffusion</button>
+    <button aria-pressed="false">Left to right</button>
+  </div>
+  <div id="words" aria-live="polite" aria-atomic="true"></div>
+  <label for="round">Reveal round <output id="number"></output></label>
+  <input id="round" type="range" min="0" max="4" value="1" disabled>
+  <p class="fine">The tokens and reveal order are fixed for this illustration. No model runs in your browser. The number of rounds here says nothing about wall-clock speed.</p>
+</div>
+<details class="method"><summary>What the illustration leaves out</summary><p>A model predicts a distribution at each unknown position. The sampler chooses which predictions to retain. A new round can use those decisions as context. Here each word stands for one token, and every retained choice is correct by construction.</p></details>
+</section>
+<section id="forward">
+<h2>How does training create the gaps?</h2>
+<p>Choose a clean sentence and a noise level. Masking replaces selected tokens with a special symbol. Uniform corruption can replace them with ordinary vocabulary items, which makes the damaged positions harder to identify.</p>
+<p>The model learns from the known original sentence. Its loss assigns a cost to reconstructing the wrong tokens.</p>
+</section>
+<section id="attention">
+<h2>Who can see which tokens?</h2>
+<p>A bidirectional model can use clues on either side of a gap. A block diffusion model generates blocks in order and can work on multiple positions within the current block. The attention mask controls which clues are available.</p>
+<p><a href="index.html#packing">Try packing two samples together</a> and consider why attention must respect the boundary between them.</p>
+</section>

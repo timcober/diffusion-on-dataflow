@@ -1,0 +1,16 @@
+<section id="browser">
+<h2>Repeat the packing example</h2>
+<p>Open the <a href="index.html#packing">token layout</a>. Count the four samples of lengths 5, 3, 6 and 2. A row holds eight positions. With one sample per row, you allocate 32 positions for 16 useful tokens.</p>
+<ol><li>Select <b>Pack samples</b>. Pair 5 with 3 and 6 with 2.</li><li>Count two complete rows and zero padding positions.</li><li>Switch back. Verify that every sample keeps the same tokens in the same order.</li></ol>
+<details class="method"><summary>What the count establishes</summary><p>For this input, packing halves allocated positions. It does not establish a twofold speedup. Hardware measurements must include the cost of constructing the mask and processing the packed layout.</p></details>
+</section>
+<section id="controls">
+<h2>Design a comparison</h2>
+<p>Write down the question and the condition for rejecting the change. Freeze the model, tokenizer, batch order and starting weights. Change one factor. Keep failed attempts alongside later corrections.</p>
+<ul><li><b>CPU</b> · Compute a deterministic reference on a small input.</li><li><b>GPU</b> · Match samples, update frequency and quality criteria before comparing accelerator time.</li><li><b>One chip</b> · Test the operation on the target shape, precision and memory layout.</li><li><b>Galaxy</b> · Verify distributed updates, then measure the complete training step and restart behavior.</li></ul>
+</section>
+<section id="record">
+<h2>What belongs in a run record?</h2>
+<p>Identify the code revision, dependencies, firmware, device count, workload and precision. State how warm-up ends, where timing begins, which operations synchronize and how many samples contribute.</p>
+<p>Give the absolute values, measurement spread, correctness verdict and limits of the claim. The browser exercise is reproducible today. Hardware recipes and measured datasets are outside this preview.</p>
+</section>

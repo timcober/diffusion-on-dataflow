@@ -1,0 +1,29 @@
+<section id="correctness">
+<h2>01 · Does training give the right answer?</h2>
+<p>Two runs can both learn while one silently drops gradient updates. Start from the same weights, batch and noise. Compare intermediate values, parameter updates and the next step after a restart.</p>
+<details class="method"><summary>How to read a correctness check</summary><p>For a change that only moves values, require identical bits. When a reduction changes order, declare numerical tolerances before the run. A passing check covers only its tested shapes, data and precision.</p></details>
+</section>
+<section id="performance">
+<h2>02 · Which changes shorten the full step?</h2>
+<p>A kernel can save milliseconds on a stage that was already waiting. To find out whether the optimization matters, measure both the operation and the full training step. For generation, compare latency and throughput at a stated quality.</p>
+<p><a href="kernels.html#timing">Trace a bottleneck</a> · <a href="kernels.html#roof">Try the roofline →</a></p>
+</section>
+<section id="algorithms">
+<h2>03 · How do the training objectives compare?</h2>
+<p>Changing the noise process also changes what the model has to predict. Fix a comparison budget and evaluation protocol, then track quality and speed separately. A training loss under one objective may not have the same meaning under another.</p>
+<p><a href="explore.html#generate">Compare generation orders →</a></p>
+</section>
+<section id="scaling">
+<h2>04 · Where does scaling stop helping?</h2>
+<p>Adding chips reduces the work each chip must do, but introduces transfers and synchronization. One slow pipeline stage can determine when all the others finish.</p>
+<details class="method"><summary>Two different scaling questions</summary><p>Strong scaling keeps the global workload fixed. Weak scaling keeps the workload per device fixed. Report which changed, how many devices ran and how much useful work finished per second.</p></details>
+</section>
+<section id="paths">
+<h2>05 · What changes with a native implementation?</h2>
+<p>The compiler path translates framework operations through TT-XLA. The native path expresses them with TT-NN and ttml. On the same workload, record the missing operations, numerical defects and custom code each path requires. Count the review and repair work for agent-written kernels.</p>
+</section>
+<section id="switching">
+<h2>06 · When is a port worth the effort?</h2>
+<p>Start from a documented NVIDIA implementation. Compare the work needed to run it on a different accelerator with the training time saved across repeated runs. Include human engineering effort, machine time and quality checks.</p>
+<details class="method"><summary>What would support a cost claim?</summary><p>Match the task and quality target. State whether energy covers a chip, a node or the whole installation. Keep assumed electricity and hardware prices separate from observations. If the measurements cover different boundaries, do not report a cost ratio.</p></details>
+</section>

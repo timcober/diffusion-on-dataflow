@@ -1,0 +1,21 @@
+<section id="reference">
+<h2>A small reference model</h2>
+<p>A masked diffusion language model (MDLM) learns to reconstruct masked tokens. A small version makes it practical to inspect a single update. With the same weights and masks on both implementations, the first point of disagreement is often more informative than the final loss.</p>
+<details class="method"><summary>What to compare</summary><p>Inspect hidden states, output scores, loss, gradients, optimizer state and updated weights in order. Keep the token mask fixed so that random corruption cannot explain a mismatch.</p></details>
+</section>
+<section id="small">
+<h2>Qwen3-0.6B · Replicate the model</h2>
+<p>When the training state fits on one chip, each chip can hold a complete copy. Data parallelism gives each replica different samples. The replicas combine their gradients before updating their weights.</p>
+<p>The research question is whether adaptation to block diffusion preserves useful language capabilities. A held-out loss check connects an exported checkpoint back to the device run. Task evaluation asks a separate question about what the model can do.</p>
+</section>
+<section id="large">
+<h2>Qwen3-8B · Split the model</h2>
+<p>The training state includes gradients and optimizer memory in addition to the weights. Full sharding divides this state among devices and gathers parameters as needed. Pipeline parallelism assigns different layers to each stage.</p>
+<p>In the illustrated layout, four chips share the work at each of eight stages. The first stage embeds the inputs. The last turns hidden states into vocabulary scores.</p>
+<p><a href="index.html#galaxy">Trace the forward and backward passes →</a></p>
+</section>
+<section id="evaluation">
+<h2>How to read a model release</h2>
+<p>Look for the base checkpoint, corruption process, training data provenance, sampling settings and evaluation protocol. Check which weights were exported and whether the exported model reproduced the device loss.</p>
+<p>This preview describes the workloads. It does not distribute weights or report final benchmark scores.</p>
+</section>

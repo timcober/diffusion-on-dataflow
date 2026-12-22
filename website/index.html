@@ -1,0 +1,50 @@
+<div class="sky"><div class="wrap hero" id="galaxy">
+  <div>
+    <p class="label">Master’s thesis &nbsp; / &nbsp; Language model training</p>
+    <h1>One model.<br><em>32 chips.</em></h1>
+    <p class="lead">A diffusion language model learns to recover missing or corrupted tokens. How do you train one across a Tenstorrent Blackhole Galaxy? Trace a batch through the machine, then see where padding wastes work.</p>
+    <a class="cta" href="#packing">Try sequence packing ↓</a>
+    <a class="secondary" href="explore.html">See diffusion in action →</a>
+  </div>
+  <section class="console" aria-labelledby="map-title">
+    <div class="space"><h2 id="map-title">Inside the Galaxy</h2><span class="label">Schematic</span></div>
+    <p>Each column is a stage. Four chips run the same layers on different samples. Choose a stage to inspect its work.</p>
+    <div class="switch" id="direction" hidden>
+      <button aria-pressed="true" data-flow="1">Forward →</button>
+      <button aria-pressed="false" data-flow="-1">← Backward</button>
+    </div>
+    <div class="rack" id="rack" role="group" aria-label="Pipeline stages"></div>
+    <noscript>Eight stages split 36 model blocks. The first stage embeds tokens. The last produces scores. Activations travel forward and gradients travel back.</noscript>
+    <div id="current" aria-live="polite" aria-atomic="true"></div>
+    <button class="step" id="step" hidden>Next stage →</button>
+  </section>
+</div></div>
+<section class="wrap lesson" id="packing">
+  <div>
+    <p class="label">01 &nbsp; / &nbsp; Try it</p>
+    <h2>Can the same tokens fit in fewer rows?</h2>
+    <p>Training uses fixed-length rows. Short samples leave gaps. Packing puts several samples in a row while an attention mask keeps each sample separate.</p>
+    <p>Try fitting four samples of lengths 5, 3, 6 and 2 into rows of eight. Each color and letter identifies one sample. Dots mark padding.</p>
+  </div>
+  <div class="demo">
+    <div class="space"><h3>Token layout</h3><span class="label">Illustration</span></div>
+    <div class="switch" id="layout" hidden>
+      <button aria-pressed="true" data-packed="no">One per row</button>
+      <button aria-pressed="false" data-packed="yes">Pack samples</button>
+    </div>
+    <div id="tokens" aria-hidden="true"></div>
+    <p id="count" aria-live="polite">With one sample per row, 16 of 32 positions are padding. Packing these samples fills two rows exactly.</p>
+    <p class="fine">This example counts positions. Actual speed also depends on the mask, memory traffic and kernel implementation.</p>
+  </div>
+</section>
+<!-- Local measurement review -->
+<section class="wrap research" id="research">
+  <p class="label">02 &nbsp; / &nbsp; Research questions</p>
+  <h2>What would make the switch worthwhile?</h2>
+  <p>The thesis studies the work of moving training from NVIDIA GPUs to Blackhole. A useful comparison includes the time spent adapting the software and checking that it still learns.</p>
+  <details><summary>Can we trust the result?</summary><p>Compare a native training step with a reference from the same starting weights. Check gradients, the optimizer update and the state after a restart. A smooth loss curve alone can hide a defect.</p></details>
+  <details><summary>Which optimizations matter in training?</summary><p>Measure a kernel in isolation and again inside the full step. A faster kernel can leave step time unchanged if another stage finishes last. Compare time to the same quality target before ranking systems.</p></details>
+  <details><summary>How do we compare algorithms and hardware?</summary><p>Hold the workload and evaluation protocol fixed. Report the batch, precision, chip count and timing window. Separate exploratory probes from repeated measurements and chip energy from whole-system energy.</p></details>
+  <details><summary>How much engineering does the port require?</summary><p>Compare the compiler and native paths. Track which operations needed custom kernels, which defects required human review and what each change saved in the full training run.</p></details>
+  <p><a href="research.html">Read all six research questions →</a></p>
+</section>

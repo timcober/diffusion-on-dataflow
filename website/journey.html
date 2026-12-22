@@ -1,0 +1,19 @@
+<section id="compiler">
+<h2>First, find a trustworthy update</h2>
+<p>The compiler route starts with familiar framework code. It raises a practical question. If a compiled training step drifts away from a reference, which operation changed the result? A fixed batch and reproducible noise let us trace that difference back through the graph.</p>
+</section>
+<section id="comparison">
+<h2>Then, compare diffusion objectives</h2>
+<p>A native implementation makes it possible to inspect operations directly. The small-model comparison uses a common training budget to study corruption, prediction targets and losses before moving to larger pretrained models.</p>
+<p><a href="explore.html#forward">How does the corruption process change the task?</a></p>
+</section>
+<section id="stack">
+<h2>Keep the software history</h2>
+<p>A stack revision groups the library version, local patches, build and device firmware. Separate stack revisions from training epochs. Many epochs can use one stack, and a new build can change a result without changing the model.</p>
+<details class="method"><summary>How to compare builds</summary><p>Run a shared control before and after the change. Compare numerical behavior before throughput. Keep the original result visible if a later build reveals a defect.</p></details>
+</section>
+<section id="scale">
+<h2>Finally, scale the training step</h2>
+<p>At larger model sizes, the main question shifts from fitting a single operation to keeping all stages busy. A change to one stage can move the bottleneck to another. A full training run must also save and restore its state.</p>
+<p><a href="models.html#large">Compare sharding and pipelining →</a></p>
+</section>
