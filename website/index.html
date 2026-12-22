@@ -1,8 +1,45 @@
-<div class="sky"><div class="wrap hero" id="galaxy">
+<div class="wrap gateways" aria-label="Interactive lessons" role="navigation">
+  <a href="explore.html#generate">
+    <span>01 / Diffusion</span>
+    <svg viewBox="0 0 220 54" aria-hidden="true">
+      <g fill="currentColor"><rect x="1" y="5" width="32" height="17" rx="4"/><rect x="75" y="5" width="32" height="17" rx="4"/><rect x="149" y="5" width="32" height="17" rx="4"/></g>
+      <path d="M40 14h26m48 0h26m48 0h26" stroke="currentColor" stroke-width="3" stroke-dasharray="3 5"/>
+      <path d="M9 40h202" stroke="currentColor" stroke-opacity=".35" stroke-width="17" stroke-linecap="round"/>
+      <path d="M37 30v20m37-20v20m37-20v20m37-20v20m37-20v20" stroke="#1b1033" stroke-width="5"/>
+    </svg>
+    <b>Fill the gaps</b><small>Compare two ways to recover a sentence.</small>
+  </a>
+  <a href="#galaxy">
+    <span>02 / Hardware</span>
+    <svg viewBox="0 0 220 54" aria-hidden="true">
+      <path d="M3 8h210M3 21h210M3 34h210M3 47h210" stroke="currentColor" stroke-width="9" stroke-dasharray="21 6" opacity=".35"/>
+      <path d="M84 8h21M84 21h21M84 34h21M84 47h21" stroke="currentColor" stroke-width="9"/>
+    </svg>
+    <b>Explore 32 chips</b><small>Pick a stage and look inside a Tensix core.</small>
+  </a>
+  <a href="models.html#replay">
+    <span>03 / Training</span>
+    <svg viewBox="0 0 220 54" aria-hidden="true">
+      <path d="M1 8h107M28 21h107M55 34h107M82 47h107" stroke="currentColor" stroke-width="9" stroke-dasharray="22 5"/>
+      <path d="M136 8h54M163 21h54M190 34h27" stroke="currentColor" stroke-width="9" stroke-dasharray="22 5" opacity=".35"/>
+    </svg>
+    <b>Replay a step</b><small>Follow a batch through eight stages.</small>
+  </a>
+  <a href="kernels.html#roof">
+    <span>04 / Performance</span>
+    <svg viewBox="0 0 220 54" aria-hidden="true">
+      <path d="M2 50H218M2 28H218M2 6H218" stroke="currentColor" opacity=".24" stroke-dasharray="3 4"/>
+      <path d="M2 50L120 6H218" fill="none" stroke="currentColor" stroke-width="3"/>
+      <path d="M75 23V50" stroke="currentColor" stroke-dasharray="3 4"/><circle cx="75" cy="23" r="6" fill="currentColor"/>
+    </svg>
+    <b>Test the roofline</b><small>Find out when faster math stops helping.</small>
+  </a>
+</div>
+<div class="wrap hero" id="galaxy">
   <div>
-    <p class="label">Master’s thesis &nbsp; / &nbsp; Language model training</p>
-    <h1>One model.<br><em>32 chips.</em></h1>
-    <p class="lead">A diffusion language model learns to recover missing or corrupted <a href="glossary.html#token">tokens</a>. How do you train one across a Tenstorrent Blackhole Galaxy? Trace a batch through the machine, then see where padding wastes work.</p>
+    <p class="label">Galaxy explorer</p>
+    <h2>One model.<br><em>32 chips.</em></h2>
+    <p class="lead">A diffusion language model learns to recover missing or corrupted <a href="glossary.html#token">tokens</a>. Trace a batch through the Galaxy, then see where padding wastes work.</p>
     <a class="cta" href="#packing">Try sequence packing ↓</a>
     <a class="secondary" href="explore.html">See diffusion in action →</a>
   </div>
@@ -23,10 +60,10 @@
     </div>
     <p class="fine"><a href="models.html#replay">Replay a full training step →</a></p>
   </section>
-</div></div>
+</div>
 <section class="wrap lesson" id="packing">
   <div>
-    <p class="label">01 &nbsp; / &nbsp; Try it</p>
+    <p class="label">Sequence packing</p>
     <h2>Can the same tokens fit in fewer rows?</h2>
     <p>Training uses fixed-length rows. Short samples leave gaps. Packing puts several samples in a row while an <a href="glossary.html#attention-mask">attention mask</a> keeps each sample separate.</p>
     <p>Try fitting four samples of lengths 5, 3, 6 and 2 into rows of eight. Each color and letter identifies one sample. Dots mark padding.</p>
@@ -45,7 +82,7 @@
 </section>
 <!-- Local measurement review -->
 <section class="wrap research" id="research">
-  <p class="label">02 &nbsp; / &nbsp; Research questions</p>
+  <p class="label">Research questions</p>
   <h2>What would make the switch worthwhile?</h2>
   <p>The thesis studies the work of moving training from NVIDIA GPUs to Blackhole. A useful comparison includes the time spent adapting the software and checking that it still learns.</p>
   <details><summary>Can we trust the result?</summary><p>Compare a native training step with a reference from the same starting weights. Check gradients, the optimizer update and the state after a restart. A smooth loss curve alone can hide a defect.</p></details>

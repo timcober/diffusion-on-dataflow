@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>$title</title>
   <meta name="description" content="$description">
-  <meta name="theme-color" content="#110d23">
+  <meta name="theme-color" content="#0d0221">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Diffusion on Dataflow Architectures">
   <meta property="og:title" content="$title">
@@ -16,10 +16,21 @@
   <script defer src="library.js"></script>
   $script
 </head>
-<body>
+<body class="page-$page">
 <a class="skip" href="#main">Skip to content</a>
+<div class="atmosphere" aria-hidden="true"></div>
+<div class="sky wrap" id="top">
+  <div class="sunset" aria-hidden="true"></div>
+  <div class="horizon" aria-hidden="true"></div>
+  <div class="masthead">
+    <div class="signature">$signature</div>
+    <span class="readout"><small>$meter</small> $value</span>
+    <h1>$heading</h1>
+    $lead
+  </div>
+</div>
 <header><div class="wrap">
-  <a class="brand" href="index.html"><i class="sun" aria-hidden="true"></i>Diffusion on Dataflow Architectures</a>
+  <a class="brand" href="index.html"><i class="sun" aria-hidden="true"></i><span>Dataflow</span></a>
   <button id="find" hidden aria-haspopup="dialog" aria-keyshortcuts="/">Search</button>
   <button id="menu" hidden aria-controls="sections" aria-expanded="false">Menu</button>
   <nav id="sections" aria-label="Main">$nav</nav>
@@ -39,8 +50,8 @@
 </dialog>
 <main id="main">
 $body
-<div class="wrap onward"><a href="$nextpage">Continue to $nextname →</a><a href="#main">Back to top ↑</a></div>
+<div class="wrap onward"><a href="$nextpage">Continue to $nextname →</a><a href="#top">Back to top ↑</a></div>
 </main>
-<footer><div class="wrap space"><span>Independent academic research preview. This project is not affiliated with or endorsed by Tenstorrent.</span><a href="thesis.html">About this thesis</a><a href="https://github.com/timcober/diffusion-on-dataflow">GitHub repository</a></div></footer>
+<footer><div class="wrap space"><span>Independent academic research preview. This project is not affiliated with or endorsed by Tenstorrent.</span><a href="thesis.html">About this thesis</a><a href="fonts.txt">Font licenses</a><a href="https://github.com/timcober/diffusion-on-dataflow">GitHub repository</a></div></footer>
 </body>
 </html>

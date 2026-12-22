@@ -21,6 +21,20 @@ const chapters = document.querySelectorAll("article section[id]");
 if (chapters.length) {
   const links = document.querySelectorAll(".chapters a");
   const progress = document.querySelector("progress");
+  const contents = document.getElementById("contents");
+  const chapterLinks = document.getElementById("chapter-links");
+  const compact = matchMedia("(max-width: 850px)");
+  function showContents(expanded) {
+    contents.hidden = !compact.matches;
+    contents.setAttribute("aria-expanded", String(expanded));
+    chapterLinks.hidden = compact.matches && !expanded;
+  }
+  contents.onclick = () => showContents(chapterLinks.hidden);
+  compact.addEventListener("change", () => showContents(false));
+  chapterLinks.addEventListener("click", event => {
+    if (event.target.closest("a")) showContents(false);
+  });
+  showContents(false);
   function markPosition() {
     let index = 0;
     chapters.forEach((section, i) => {
@@ -52,4 +66,16 @@ if (chapters.length) {
       try { localStorage.setItem("show-methods", expanded ? "yes" : "no"); } catch {}
     };
   }
+}
+
+// Reveal each panel once. Keep the page readable without scripts or motion.
+if ("IntersectionObserver" in window && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+  const entrance = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add("arrive");
+      entrance.unobserve(entry.target);
+    }
+  });
+  document.querySelectorAll("article section,.gateways,.hero,.lesson,.research").forEach(panel => entrance.observe(panel));
 }

@@ -23,7 +23,8 @@ PAGES = {
 }
 SCRIPTS = {"index": "explore.js", "explore": "sentence.js", "kernels": "roofline.js", "models": "pipeline.js",
            "reproduce": "configure.js", "glossary": "glossary.js"}
-ASSETS = ("style.css", "reader.js", "library.js", "chip.js", "buffers.js", "network.js", *SCRIPTS.values(), "404.html")
+FONTS = ("outfit.woff2", "yellowtail.woff2", "jetbrains-mono.woff2", "vt323.woff2")
+ASSETS = ("fonts.txt", "style.css", "reader.js", "library.js", "chip.js", "buffers.js", "network.js", *SCRIPTS.values(), "404.html")
 # Historical filenames point to the nearest public explanation.
 ROUTES = {
     "thesis-progress": ("index", {
@@ -47,7 +48,7 @@ ROUTES = {
     "evolutions": ("journey#stack", {
         "stats timeline detail lanes table rules": "journey#stack"}),
 }
-FILES = (*ASSETS, *(name + ".html" for name in (*PAGES, *ROUTES)))
+FILES = (*FONTS, *ASSETS, *(name + ".html" for name in (*PAGES, *ROUTES)))
 
 
 class Page(HTMLParser):
@@ -119,14 +120,28 @@ def render(name, content, layout, base):
     for key, (text, _) in PAGES.items():
         current = ' aria-current="page"' if key == name else ""
         nav.append(f'<a href="{key}.html"{current}>{text}</a>')
-    if name != "index":
+    lead = ""
+    if name == "index":
+        signature, meter, value = "Master’s thesis", "Preview", "32 chips"
+        heading = "Diffusion on<br><em>Dataflow Architectures</em>"
+        lead = ('<p>How close can a diffusion language model get to the speed limit of a '
+                'Tenstorrent Blackhole Galaxy? Explore the training step, from a missing '
+                'token to a 32-chip pipeline.</p>')
+    else:
+        signature, meter, value = label, "Chapter", f"{list(PAGES).index(name):02d} / {len(PAGES)-1:02d}"
+        emphasis = {
+            "explore": "missing words?", "research": "new hardware",
+            "models": "a full Galaxy", "kernels": "spend its time?",
+            "reproduce": "repeat the experiment?", "journey": "evolved",
+            "glossary": "model training", "thesis": "the study",
+        }[name]
+        heading = headline.removesuffix(emphasis) + f"<em>{emphasis}</em>"
         headings = re.findall(r'<section id="([a-z-]+)">\s*<h2>([^<]+)</h2>', content)
         if not headings or len(headings) != content.count("<section"):
             raise ValueError(f"{name}: each chapter needs an id and heading")
         toc = "".join(f'<a href="#{key}">{text}</a>' for key, text in headings)
-        content = f"""<div class="sky"><div class="wrap intro">
-<p class="label">{label} / {list(PAGES).index(name):02d}</p><h1>{headline}</h1></div></div>
-<div class="wrap reading"><aside><nav class="chapters" aria-label="On this page">
+        content = f"""<div class="wrap reading"><aside><button id="contents" hidden aria-expanded="false" aria-controls="chapter-links">On this page</button>
+<nav id="chapter-links" class="chapters" aria-label="On this page">
 <progress max="{len(headings)}" value="1" aria-label="Current section"></progress>{toc}</nav>
 <button id="mode" aria-pressed="false" hidden>Show method notes</button></aside>
 <article>{content}</article></div>"""
@@ -145,6 +160,7 @@ def render(name, content, layout, base):
 <meta property="og:image:alt" content="Diffusion on Dataflow Architectures">
 <meta name="twitter:card" content="summary_large_image">"""
     return layout.substitute(title=escape(title), description=escape(description), metadata=meta,
+                             page=name, signature=signature, meter=meter, value=value, heading=heading, lead=lead,
                              script=script, nav="".join(nav), body=content,
                              nextpage=nxt + ".html", nextname=PAGES[nxt][0])
 
@@ -202,6 +218,11 @@ def build(root=ROOT, base=""):
             raise ValueError(f"unexpected file in dist: {path.name}")
     if not base:
         (output / "sitemap.xml").unlink(missing_ok=True)
+    for name in FONTS:
+        font = source / name
+        if font.is_symlink() or not font.read_bytes().startswith(b"wOF2"):
+            raise ValueError(f"invalid font {name}")
+        (output / name).write_bytes(font.read_bytes())
     image = source / "share.png"
     if image.is_symlink() or not image.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
         raise ValueError("invalid share image")

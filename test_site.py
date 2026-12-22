@@ -129,3 +129,24 @@ class PublicSite(unittest.TestCase):
             self.assertIn(f'id="{view}"', lesson)
         with self.assertRaisesRegex(ValueError, "unexpected link"):
             validate({"index.html": '<a href="https://www.youtube.com/watch?v=other">Other</a>'})
+
+    def test_offline_theme(self):
+        build(self.root)
+        site = self.root / "dist"
+        css = (site / "style.css").read_text()
+        notices = (site / "fonts.txt").read_text()
+        for font in ("outfit", "yellowtail", "jetbrains-mono", "vt323"):
+            filename = font + ".woff2"
+            self.assertIn("url(" + filename + ")", css)
+            self.assertIn(filename, notices)
+            self.assertTrue((site / filename).read_bytes().startswith(b"wOF2"))
+        for name in PAGES:
+            html = (site / (name + ".html")).read_text()
+            self.assertEqual(html.count("<h1>"), 1)
+            self.assertIn('href="fonts.txt"', html)
+            self.assertNotIn("fonts.googleapis.com", html)
+
+    def test_reject_invalid_font(self):
+        (self.source / "outfit.woff2").write_bytes(b"not a font")
+        with self.assertRaisesRegex(ValueError, "invalid font"):
+            build(self.root)
