@@ -1,7 +1,7 @@
 "use strict";
 const menu = document.getElementById("menu");
 const sections = document.getElementById("sections");
-const narrow = matchMedia("(max-width: 1070px)");
+const narrow = matchMedia("(max-width: 1180px)");
 function openMenu(open) {
   menu.hidden = !narrow.matches;
   menu.setAttribute("aria-expanded", String(open));

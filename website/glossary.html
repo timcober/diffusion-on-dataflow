@@ -1,0 +1,38 @@
+<section id="terms">
+<h2>Find a term</h2>
+<div id="lookup" hidden>
+  <label for="term-search">Search terms and definitions</label>
+  <input id="term-search" type="search" placeholder="Try “batch” or “memory”">
+  <p id="matches" role="status"></p>
+</div>
+<dl>
+  <dt id="attention-mask">Attention mask</dt>
+  <dd>Rules that determine which positions can exchange information. In packed training, the mask can keep two samples in the same row separate. <a href="explore.html#attention">Explore attention</a></dd>
+  <dt id="batch">Batch</dt>
+  <dd>Samples grouped together for processing. A pipeline can split a batch into smaller groups called microbatches. <a href="models.html#replay">Follow a microbatch</a></dd>
+  <dt id="bf16">BF16</dt>
+  <dd>A 16-bit floating-point format. Each stored value uses two bytes. FP32 uses four and retains more significant digits. <a href="reproduce.html#configure">Compare storage</a></dd>
+  <dt id="block">Block diffusion</dt>
+  <dd>A way to generate text one group of tokens at a time. The model can revise several positions in the current group using earlier groups as context. <a href="explore.html#generate">Compare decoders</a></dd>
+  <dt id="dataflow">Dataflow</dt>
+  <dd>A way of organizing computation around how data moves between operations. In this example a core reads tiles, computes on them and writes results. <a href="kernels.html#dataflow">Follow a tile</a></dd>
+  <dt id="gradient">Gradient</dt>
+  <dd>How a loss changes as each input or weight changes. Training passes input gradients backward and uses weight gradients to update parameters. <a href="models.html#replay">Replay an update</a></dd>
+  <dt id="kernel">Kernel</dt>
+  <dd>A program that performs a specific part of a computation on a device. For example, a kernel might multiply two matrices. <a href="kernels.html#fusion">Explore fusion</a></dd>
+  <dt id="masked">Masked diffusion</dt>
+  <dd>A method that learns to reconstruct hidden tokens. During generation, the model can fill gaps at several positions in one round. <a href="explore.html#generate">Reveal a sentence</a></dd>
+  <dt id="mfu">Model FLOP utilization (MFU)</dt>
+  <dd>The model’s estimated floating-point operations per second divided by the hardware peak at the chosen precision. Higher utilization can still mean fewer samples per second if each sample requires more work. <a href="index.html#packing">Explore padding</a></dd>
+  <dt id="packing">Packing</dt>
+  <dd>Placing several samples in a shared row to reduce empty positions called padding. <a href="index.html#packing">Pack four samples</a></dd>
+  <dt id="pipeline">Pipeline parallelism</dt>
+  <dd>Dividing a model into stages. Different stages can work on different microbatches at the same time. <a href="models.html#replay">Replay the stages</a></dd>
+  <dt id="roofline">Roofline</dt>
+  <dd>An upper bound on performance based on compute capacity and memory bandwidth. Arithmetic intensity measures operations per byte transferred. <a href="kernels.html#roof">Move the limits</a></dd>
+  <dt id="sharding">Sharding</dt>
+  <dd>Splitting values across chips so each holds a portion. A fully sharded layout gathers the weights needed for the current operation. <a href="reproduce.html#configure">Change the layout</a></dd>
+  <dt id="token">Token</dt>
+  <dd>A unit of text represented by a number. A token can correspond to a word, part of a word or punctuation. <a href="explore.html#forward">Change the input</a></dd>
+</dl>
+</section>

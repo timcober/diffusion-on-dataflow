@@ -20,6 +20,7 @@ Run these checks at the repository root on the workstation.
 
 ```sh
 python3 -m unittest -v
+node test_buffers.cjs
 for file in website/*.js; do node --check "$file" || exit 1; done
 python3 build.py
 ```

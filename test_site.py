@@ -1,9 +1,10 @@
+import json
 from pathlib import Path
 import shutil
 import tempfile
 import unittest
 
-from build import FILES, ROOT, build, validate
+from build import FILES, PAGES, ROOT, Page, build, validate
 
 
 class PublicSite(unittest.TestCase):
@@ -77,3 +78,54 @@ class PublicSite(unittest.TestCase):
             page = (self.root / f"dist/{old}.html").read_text()
             self.assertIn("location.replace", page)
             self.assertIn("noindex", page)
+
+    def test_interactive_pages_and_glossary(self):
+        build(self.root)
+        site = self.root / "dist"
+        for page, script in (("explore", "sentence"), ("reproduce", "configure"),
+                             ("glossary", "glossary"), ("models", "pipeline")):
+            with self.subTest(page=page):
+                html = (site / (page + ".html")).read_text()
+                self.assertIn(f'<script defer src="{script}.js">', html)
+                self.assertIn('href="glossary.html"', html)
+        self.assertIn("glossary.html#terms", (site / "thesis-progress.html").read_text())
+
+    def test_missing_glossary_definition(self):
+        glossary = self.source / "glossary.html"
+        glossary.write_text(glossary.read_text().replace('id="bf16"', 'id="removed"'))
+        with self.assertRaisesRegex(ValueError, "missing target glossary.html#bf16"):
+            build(self.root)
+
+    def test_search_destinations(self):
+        build(self.root)
+        site = self.root / "dist"
+        script = (site / "library.js").read_text()
+        topics, _ = json.JSONDecoder().raw_decode(script.split("const topics = ")[1])
+        urls = {topic["url"] for topic in topics}
+        self.assertEqual(len(urls), len(topics))
+        self.assertEqual({url.split(".")[0] for url in urls}, set(PAGES))
+        for url in urls:
+            name, fragment = url.split("#")
+            page = Page()
+            page.feed((site / name).read_text())
+            self.assertIn(fragment, page.ids, url)
+
+    def test_search_uses_public_fragments_only(self):
+        (self.source / "private.html").write_text('<section id="draft">Unreleased</section>')
+        build(self.root)
+        script = (self.root / "dist/library.js").read_text()
+        self.assertNotIn("Unreleased", script)
+        self.assertIn("explore.html#attention", script)
+        self.assertIn("glossary.html#bf16", script)
+
+    def test_core_walkthrough(self):
+        build(self.root)
+        home = (self.root / "dist/index.html").read_text()
+        lesson = (self.root / "dist/kernels.html").read_text()
+        self.assertIn('href="kernels.html#dataflow"', home)
+        self.assertIn('href="index.html#galaxy"', lesson)
+        self.assertIn('src="chip.js"', lesson)
+        for view in ("chip-view", "core-view", "math-view"):
+            self.assertIn(f'id="{view}"', lesson)
+        with self.assertRaisesRegex(ValueError, "unexpected link"):
+            validate({"index.html": '<a href="https://www.youtube.com/watch?v=other">Other</a>'})

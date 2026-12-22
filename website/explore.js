@@ -17,8 +17,18 @@ function choose(group, change) {
 
 const rack = byId("rack");
 const step = byId("step");
+const lane = byId("lane");
+function linkChip() {
+  const params = new URLSearchParams({stage: stage + 1, lane: lane.value, flow: direction});
+  byId("into-chip").href = "kernels.html?" + params + "#dataflow";
+  for (const tile of rack.querySelectorAll("i")) tile.classList.remove("chosen");
+  rack.children[stage].querySelectorAll("i")[lane.selectedIndex].classList.add("chosen");
+}
+lane.onchange = linkChip;
+byId("chip-picker").hidden = false;
 function select(index) {
   stage = index;
+  linkChip();
   const first = 1 + blocks.slice(0, stage).reduce((a, b) => a + b, 0);
   const last = first + blocks[stage] - 1;
   const next = index + direction;
@@ -47,7 +57,10 @@ choose("direction", ({flow}) => {
   direction = Number(flow);
   select(direction === 1 ? 0 : 7);
 });
-select(0);
+const initial = new URLSearchParams(location.search);
+if (initial.get("flow") === "-1") byId("direction").lastElementChild.click();
+if (/^[1-4]$/.test(initial.get("lane"))) lane.value = initial.get("lane");
+select(/^[1-8]$/.test(initial.get("stage")) ? Number(initial.get("stage")) - 1 : 0);
 
 function layout(packed) {
   const samples = ["AAAAA", "BBB", "CCCCCC", "DD"];

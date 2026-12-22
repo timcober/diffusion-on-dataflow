@@ -1,6 +1,6 @@
 """Build the portable Pages bundle using only reviewed public files."""
 import argparse
-from html import escape
+from html import escape, unescape
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -18,16 +18,18 @@ PAGES = {
     "kernels": ("Kernels", "Where does a kernel spend its time?"),
     "reproduce": ("Reproduce", "What would it take to repeat the experiment?"),
     "journey": ("Journey", "How the research questions evolved"),
+    "glossary": ("Glossary", "The language of model training"),
     "thesis": ("Thesis", "A guide to the study"),
 }
-SCRIPTS = {"index": "explore.js", "explore": "sentence.js", "kernels": "roofline.js"}
-ASSETS = ("style.css", "reader.js", *SCRIPTS.values(), "404.html")
+SCRIPTS = {"index": "explore.js", "explore": "sentence.js", "kernels": "roofline.js", "models": "pipeline.js",
+           "reproduce": "configure.js", "glossary": "glossary.js"}
+ASSETS = ("style.css", "reader.js", "library.js", "chip.js", "buffers.js", "network.js", *SCRIPTS.values(), "404.html")
 # Historical filenames point to the nearest public explanation.
 ROUTES = {
     "thesis-progress": ("index", {
         "phases where journey": "journey#compiler", "found": "research",
         "bugs": "research#correctness", "numbers november": "models",
-        "glossary method": "reproduce#record", "plan nnl": "thesis#status"}),
+        "glossary": "glossary#terms", "method": "reproduce#record", "plan nnl": "thesis#status"}),
     "algorithms": ("explore", {
         "frame forward duo": "explore#forward", "reverse generate": "explore#generate",
         "attention": "explore#attention", "loss arms": "research#algorithms",
@@ -75,7 +77,13 @@ def validate(files, base=""):
             pages[name].close()
     for name, page in pages.items():
         for link in page.urls:
-            if link == "https://github.com/timcober/diffusion-on-dataflow":
+            if link in (
+                "https://github.com/timcober/diffusion-on-dataflow",
+                "https://www.youtube.com/watch?v=WcljPiCl5eM&t=235s",
+                "https://www.youtube.com/watch?v=WcljPiCl5eM&t=395s",
+                "https://docs.tenstorrent.com/tt-metal/latest/tt-metalium/tt_metal/"
+                "advanced_topics/compute_engines_and_dataflow_within_tensix.html",
+            ):
                 continue
             url = urlsplit(link.removeprefix(base))
             path = unquote(url.path).removeprefix("./") or name
@@ -124,6 +132,10 @@ def render(name, content, layout, base):
 <article>{content}</article></div>"""
     nxt = list(PAGES)[(list(PAGES).index(name) + 1) % len(PAGES)]
     script = f'<script defer src="{SCRIPTS[name]}"></script>' if name in SCRIPTS else ""
+    if name == "kernels":
+        script += '<script defer src="chip.js"></script><script defer src="buffers.js"></script>'
+    if name == "models":
+        script += '<script defer src="network.js"></script>'
     meta = ""
     if base:
         url = escape(base + name + ".html")
@@ -135,6 +147,26 @@ def render(name, content, layout, base):
     return layout.substitute(title=escape(title), description=escape(description), metadata=meta,
                              script=script, nav="".join(nav), body=content,
                              nextpage=nxt + ".html", nextname=PAGES[nxt][0])
+
+
+def topics(page, content):
+    """Index the public fragments only, before adding shared navigation."""
+    def plain(html):
+        return " ".join(unescape(re.sub(r"<[^>]+>", " ", html)).split())
+
+    if page == "glossary":
+        for key, title, definition in re.findall(
+                r'<dt id="([^"]+)">(.*?)</dt>\s*<dd>(.*?)</dd>', content, re.S):
+            yield dict(url=f"glossary.html#{key}", page="Glossary", title=plain(title),
+                       text=plain(definition.split("<a ")[0]))
+        return
+    if page == "index":
+        yield dict(url="index.html#galaxy", page="Home", title="Inside the Galaxy",
+                   text=plain(content.split("</section>")[0]))
+    for key, body in re.findall(r'<section[^>]* id="([^"]+)"[^>]*>(.*?)</section>', content, re.S):
+        title = re.search(r"<h2>(.*?)</h2>", body)
+        yield dict(url=f"{page}.html#{key}", page=PAGES[page][0],
+                   title=plain(title[1]), text=plain(body[title.end():]))
 
 
 def build(root=ROOT, base=""):
@@ -152,8 +184,12 @@ def build(root=ROOT, base=""):
 
     layout = Template(read("layout.html"))
     files = {name: read(name) for name in ASSETS}
+    catalog = []
     for key in PAGES:
-        files[key + ".html"] = render(key, read(key + ".html"), layout, base)
+        fragment = read(key + ".html")
+        catalog.extend(topics(key, fragment))
+        files[key + ".html"] = render(key, fragment, layout, base)
+    files["library.js"] = files["library.js"].replace("/* topics */ []", json.dumps(catalog))
     for key, routes in ROUTES.items():
         files[key + ".html"] = legacy(*routes)
     if base:

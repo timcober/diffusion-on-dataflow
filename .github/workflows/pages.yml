@@ -14,6 +14,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m unittest -v
+      - run: node test_buffers.cjs
       - run: for file in website/*.js; do node --check "$file" || exit 1; done
       - run: python3 build.py --base-url "https://${{ github.repository_owner }}.github.io/diffusion-on-dataflow/"
       - uses: actions/upload-pages-artifact@v4

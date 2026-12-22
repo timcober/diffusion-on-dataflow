@@ -4,6 +4,32 @@
 <ol><li>Select <b>Pack samples</b>. Pair 5 with 3 and 6 with 2.</li><li>Count two complete rows and zero padding positions.</li><li>Switch back. Verify that every sample keeps the same tokens in the same order.</li></ol>
 <details class="method"><summary>What the count establishes</summary><p>For this input, packing halves allocated positions. It does not establish a twofold speedup. Hardware measurements must include the cost of constructing the mask and processing the packed layout.</p></details>
 </section>
+<section id="configure">
+<h2>Configure a training run</h2>
+<p>How much weight storage can a different layout save? Start with 8 billion parameters. Compare a full copy on every chip with an eight-stage pipeline. Then halve the chip count.</p>
+<form class="demo" id="setup" hidden>
+  <div class="space"><h3>Training layout</h3><span class="label">Illustration</span></div>
+  <div class="choices">
+    <label>Parameters<select name="model"><option value="0.6">0.6 billion</option><option value="8" selected>8 billion</option></select></label>
+    <label>Chips<select name="chips"><option>1</option><option>4</option><option>8</option><option>16</option><option selected>32</option></select></label>
+    <label>Layout<select name="strategy"><option value="replicate">Replicated</option><option value="shard">Fully sharded</option><option value="pipeline" selected>8-stage pipeline</option></select></label>
+    <label>Weight precision<select name="precision"><option value="2">BF16 · 2 bytes</option><option value="4">FP32 · 4 bytes</option></select></label>
+  </div>
+  <label><input type="checkbox" name="packing"> Pack the four samples above</label>
+  <div class="estimate" role="status">
+    <span>Average resident weights per chip</span><strong id="weights"></strong>
+    <p id="distribution"></p>
+    <span>Sample layout for one batch</span><strong id="allocation"></strong>
+  </div>
+  <div class="space">
+    <button type="button" class="step" id="defaults">Reset example</button>
+    <a id="share-setup" href="#configure">Link to this layout</a>
+  </div>
+  <p class="fine">Copy the link to keep these settings or open it in a new tab.</p>
+</form>
+<p>Packing changes the number of token positions. It leaves the parameter count unchanged. To see when chips have to wait, <a href="models.html#replay">replay the pipeline</a>.</p>
+<details class="method"><summary>Check the weight estimate</summary><p>Multiply the parameter count by bytes per weight. Divide by the number of chips sharing one copy. One GB means one billion bytes. For example, 8 billion <a href="glossary.html#bf16">BF16</a> weights take 16 GB, or 2 GB per stage if divided evenly across eight stages.</p><p>Real stages can be uneven. Gradients, optimizer state, activations, temporary buffers and gathered layers require more memory. This example cannot establish device fit, speed, energy or utilization.</p></details>
+</section>
 <section id="controls">
 <h2>Design a comparison</h2>
 <p>Write down the question and the condition for rejecting the change. Freeze the model, tokenizer, batch order and starting weights. Change one factor. Keep failed attempts alongside later corrections.</p>

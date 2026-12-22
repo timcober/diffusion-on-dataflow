@@ -3,6 +3,31 @@
 <p>A masked diffusion language model (MDLM) learns to reconstruct masked tokens. A small version makes it practical to inspect a single update. With the same weights and masks on both implementations, the first point of disagreement is often more informative than the final loss.</p>
 <details class="method"><summary>What to compare</summary><p>Inspect hidden states, output scores, loss, gradients, optimizer state and updated weights in order. Keep the token mask fixed so that random corruption cannot explain a mismatch.</p></details>
 </section>
+<section id="prediction">
+<h2>How does a layer choose a word?</h2>
+<p>Try a tiny classifier for “The robot can ___.” Two numbers represent clues from the surrounding text. Change them and watch the two candidate words trade places.</p>
+<div id="classifier" class="demo" hidden>
+  <div class="space"><h3>Move or speak?</h3><span class="label">Toy network</span></div>
+  <div class="choices">
+    <label>Motion clue <output id="motion-value"></output><input type="range" min="-2" max="3" value="2" id="motion"></label>
+    <label>Speech clue <output id="speech-value"></output><input type="range" min="-2" max="3" value="1" id="speech"></label>
+  </div>
+  <svg id="neurons" viewBox="0 0 360 184" aria-hidden="true">
+    <g class="connections"></g>
+    <g class="nodes"></g>
+  </svg>
+  <div class="switch" id="word-choice" role="group" aria-label="Inspect a word"><button>move</button><button>speak</button></div>
+  <div class="odds" aria-hidden="true"><div></div></div>
+  <p id="prediction-text" role="status"></p>
+  <p class="fine" id="network-math"></p>
+  <button class="step" id="reset-network">Reset inputs</button>
+</div>
+<details class="method"><summary>Reproduce the scores</summary>
+<p>Multiply the input row [x, y] by the same weight matrix B used in <a href="kernels.html#dataflow">the core walkthrough</a>. Its rows are [1, 3] and [4, 2]. The two hidden units apply ReLU, which replaces negative numbers with zero. At [2, 1] their outputs are 6 and 8.</p>
+<p>The score for “move” is the second hidden value minus the first. The score for “speak” is the reverse. Softmax converts these scores into probabilities by exponentiating each score and dividing by the sum. Equal scores give both words 50%.</p>
+<p>These handpicked weights illustrate a hidden layer and an output projection. Real language models learn their weights and score a much larger vocabulary.</p></details>
+<p><a href="explore.html#generate">How can a decoder fill several gaps in one round?</a></p>
+</section>
 <section id="small">
 <h2>Qwen3-0.6B · Replicate the model</h2>
 <p>When the training state fits on one chip, each chip can hold a complete copy. Data parallelism gives each replica different samples. The replicas combine their gradients before updating their weights.</p>
@@ -10,9 +35,33 @@
 </section>
 <section id="large">
 <h2>Qwen3-8B · Split the model</h2>
-<p>The training state includes gradients and optimizer memory in addition to the weights. Full sharding divides this state among devices and gathers parameters as needed. Pipeline parallelism assigns different layers to each stage.</p>
+<p>The training state includes gradients and optimizer memory in addition to the weights. <a href="glossary.html#sharding">Full sharding</a> divides this state among devices and gathers parameters as needed. <a href="glossary.html#pipeline">Pipeline parallelism</a> assigns different layers to each stage.</p>
 <p>In the illustrated layout, four chips share the work at each of eight stages. The first stage embeds the inputs. The last turns hidden states into vocabulary scores.</p>
 <p><a href="index.html#galaxy">Trace the forward and backward passes →</a></p>
+</section>
+<section id="replay">
+<h2>Replay a training step</h2>
+<p>Split each replica’s batch into four smaller batches. Follow F1 across the eight stages. Each row handles different samples. Count the idle chips while the pipeline fills and drains.</p>
+<div class="demo" id="pipeline" hidden>
+  <div class="space"><span class="label">Illustration</span><strong id="phase"></strong></div>
+  <div class="choices">
+    <label>Trace microbatch<select id="trace-batch"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Replica row<select id="trace-lane"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  </div>
+  <div id="stages" aria-hidden="true"></div>
+  <div id="tensor-track" aria-hidden="true"><span></span></div>
+  <div class="trace-info">
+    <p id="handoff"></p>
+    <a id="trace-core" href="kernels.html#dataflow">Inspect the active chip →</a>
+  </div>
+  <p class="fine">F forward · I input gradient · W weight gradient · U update · dots idle. The number beside each letter identifies the small batch.</p>
+  <div class="space"><label for="tick">Training step</label><output id="position" for="tick"></output></div>
+  <input id="tick" type="range" min="0" max="26" value="0">
+  <div class="switch"><button id="previous">Back</button><button id="play">Play</button><button id="advance">Next</button></div>
+  <label><input id="slower" type="checkbox"> Slow motion</label>
+</div>
+<p>Activations move right. After the last forward pass, input gradients travel left. A stage can compute its weight gradient while its neighbor works on the input gradient. The optimizer updates all stages once the gradients are ready.</p>
+<details class="method"><summary>What the replay simplifies</summary><p>Each tile represents one chip. Each tick represents an ordering decision. Real operations take different amounts of time. The marker follows the chosen microbatch’s activations and input gradients. When adjacent chips work on it at once, the marker follows the gradient moving left. Transfers happen between ticks here. The replay omits communication delays and combines gradient synchronization with the update. Idle chip counts describe this example only.</p></details>
 </section>
 <section id="evaluation">
 <h2>How to read a model release</h2>

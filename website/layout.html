@@ -13,15 +13,30 @@
   $metadata
   <link rel="stylesheet" href="style.css">
   <script defer src="reader.js"></script>
+  <script defer src="library.js"></script>
   $script
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap">
   <a class="brand" href="index.html"><i class="sun" aria-hidden="true"></i>Diffusion on Dataflow Architectures</a>
+  <button id="find" hidden aria-haspopup="dialog" aria-keyshortcuts="/">Search</button>
   <button id="menu" hidden aria-controls="sections" aria-expanded="false">Menu</button>
   <nav id="sections" aria-label="Main">$nav</nav>
 </div></header>
+<dialog id="library" aria-labelledby="library-title">
+  <div class="space"><strong id="library-title">Search the site</strong><form method="dialog"><button class="step">Close</button></form></div>
+  <div id="browse">
+    <input type="search" id="query" aria-label="Search all pages" placeholder="Try packing, gradient or compute" autofocus>
+    <div class="space">
+      <button id="saved-only" aria-pressed="false">Saved</button>
+      <button id="surprise">Surprise me</button>
+      <button id="clear-saved" hidden>Clear saved</button>
+    </div>
+    <p id="found" class="fine" role="status"></p>
+  </div>
+  <ul id="results"></ul>
+</dialog>
 <main id="main">
 $body
 <div class="wrap onward"><a href="$nextpage">Continue to $nextname →</a><a href="#main">Back to top ↑</a></div>

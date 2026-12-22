@@ -2,7 +2,7 @@
   <div>
     <p class="label">Master’s thesis &nbsp; / &nbsp; Language model training</p>
     <h1>One model.<br><em>32 chips.</em></h1>
-    <p class="lead">A diffusion language model learns to recover missing or corrupted tokens. How do you train one across a Tenstorrent Blackhole Galaxy? Trace a batch through the machine, then see where padding wastes work.</p>
+    <p class="lead">A diffusion language model learns to recover missing or corrupted <a href="glossary.html#token">tokens</a>. How do you train one across a Tenstorrent Blackhole Galaxy? Trace a batch through the machine, then see where padding wastes work.</p>
     <a class="cta" href="#packing">Try sequence packing ↓</a>
     <a class="secondary" href="explore.html">See diffusion in action →</a>
   </div>
@@ -17,13 +17,18 @@
     <noscript>Eight stages split 36 model blocks. The first stage embeds tokens. The last produces scores. Activations travel forward and gradients travel back.</noscript>
     <div id="current" aria-live="polite" aria-atomic="true"></div>
     <button class="step" id="step" hidden>Next stage →</button>
+    <div class="space" id="chip-picker" hidden>
+      <label>Chip in stage <select id="lane" aria-label="Chip in selected stage"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <a id="into-chip" href="kernels.html#dataflow">Explore inside →</a>
+    </div>
+    <p class="fine"><a href="models.html#replay">Replay a full training step →</a></p>
   </section>
 </div></div>
 <section class="wrap lesson" id="packing">
   <div>
     <p class="label">01 &nbsp; / &nbsp; Try it</p>
     <h2>Can the same tokens fit in fewer rows?</h2>
-    <p>Training uses fixed-length rows. Short samples leave gaps. Packing puts several samples in a row while an attention mask keeps each sample separate.</p>
+    <p>Training uses fixed-length rows. Short samples leave gaps. Packing puts several samples in a row while an <a href="glossary.html#attention-mask">attention mask</a> keeps each sample separate.</p>
     <p>Try fitting four samples of lengths 5, 3, 6 and 2 into rows of eight. Each color and letter identifies one sample. Dots mark padding.</p>
   </div>
   <div class="demo">
@@ -35,6 +40,7 @@
     <div id="tokens" aria-hidden="true"></div>
     <p id="count" aria-live="polite">With one sample per row, 16 of 32 positions are padding. Packing these samples fills two rows exactly.</p>
     <p class="fine">This example counts positions. Actual speed also depends on the mask, memory traffic and kernel implementation.</p>
+    <a href="reproduce.html#configure">Configure a training run →</a>
   </div>
 </section>
 <!-- Local measurement review -->

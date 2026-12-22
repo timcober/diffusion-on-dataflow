@@ -1,26 +1,57 @@
 <section id="generate">
 <h2>Recover a sentence</h2>
-<p>A masked diffusion model starts with missing tokens. In each round it can fill several gaps using the context it has so far. A left-to-right decoder commits to one token at a time.</p>
-<div class="demo" id="sentence">
-  <div class="space"><h3>One sentence, two orders</h3><span class="label">Illustration</span></div>
-  <div class="switch" hidden>
-    <button aria-pressed="true">Masked diffusion</button>
-    <button aria-pressed="false">Left to right</button>
+<p>A <a href="glossary.html#masked">masked diffusion</a> model starts with missing tokens. In each round it can fill several gaps using the context it has so far. A left-to-right decoder commits to one token at a time.</p>
+<div class="demo" id="sentence" hidden>
+  <div class="space"><h3>One sentence, two decoders</h3><span class="label">Illustration</span></div>
+  <p>Watch the highlighted words appear. Can two decoders finish in the same number of calls while using different clues?</p>
+  <label>Second decoder
+    <select id="block-size">
+      <option value="4">4-word blocks</option>
+      <option value="2">2-word blocks</option>
+      <option value="1">Left to right</option>
+    </select>
+  </label>
+  <div class="duel">
+    <div><strong>Masked diffusion</strong><small id="whole-calls"></small><div class="words" id="words"></div></div>
+    <div><strong id="block-title"></strong><small id="block-calls"></small><div class="words" id="blocks"></div></div>
   </div>
-  <div id="words" aria-live="polite" aria-atomic="true"></div>
-  <label for="round">Reveal round <output id="number"></output></label>
-  <input id="round" type="range" min="0" max="4" value="1" disabled>
-  <p class="fine">The tokens and reveal order are fixed for this illustration. No model runs in your browser. The number of rounds here says nothing about wall-clock speed.</p>
+  <div class="space"><label for="round">Round <output id="number"></output></label><button class="step" id="run-rounds">Play</button></div>
+  <input id="round" type="range" min="0" max="4" value="1">
+  <p id="context" role="status"></p>
+  <p class="fine">Each round uses one model call per active decoder. The first can see all eight positions. The second sees past blocks and its current block. The choices are scripted. Call counts alone cannot predict speed.</p>
 </div>
 <details class="method"><summary>What the illustration leaves out</summary><p>A model predicts a distribution at each unknown position. The sampler chooses which predictions to retain. A new round can use those decisions as context. Here each word stands for one token, and every retained choice is correct by construction.</p></details>
 </section>
 <section id="forward">
 <h2>How does training create the gaps?</h2>
-<p>Choose a clean sentence and a noise level. Masking replaces selected tokens with a special symbol. Uniform corruption can replace them with ordinary vocabulary items, which makes the damaged positions harder to identify.</p>
+<p>Try damaging the same sentence before training. Masking replaces selected tokens with a special symbol. Uniform corruption can replace them with ordinary vocabulary items, which makes the damaged positions harder to identify.</p>
+<div id="corrupt" class="demo" hidden>
+  <label>Corruption <select id="corruption"><option value="mask">Mask words</option><option value="replace">Replace words</option></select></label>
+  <div class="words" id="damaged" aria-live="polite"></div>
+  <label for="noise">Changed words <output id="damage-count"></output></label>
+  <input id="noise" type="range" min="0" max="8" value="3">
+  <p class="fine">The positions and replacements are fixed. Pink marks a substitution for you. The model receives only the resulting tokens.</p>
+</div>
 <p>The model learns from the known original sentence. Its loss assigns a cost to reconstructing the wrong tokens.</p>
 </section>
 <section id="attention">
 <h2>Who can see which tokens?</h2>
-<p>A bidirectional model can use clues on either side of a gap. A block diffusion model generates blocks in order and can work on multiple positions within the current block. The attention mask controls which clues are available.</p>
+<p>A bidirectional model can use clues on either side of a gap. A <a href="glossary.html#block">block diffusion</a> model generates blocks in order and can work on multiple positions within the current block. The attention mask controls which clues are available.</p>
+<div class="demo" id="mask-demo" hidden>
+  <div class="space"><h3>Read the attention mask</h3><span class="label">Illustration</span></div>
+  <p>Can “robot” see “learns”? Select a rule and a word. Read across its row. A dot allows attention and a dash blocks it.</p>
+  <div class="choices">
+    <label>Attention rule<select id="rule">
+      <option value="1">Left to right</option>
+      <option value="2">2-word blocks</option>
+      <option value="4" selected>4-word blocks</option>
+      <option value="8">Bidirectional</option>
+    </select></label>
+    <label>Query word<select id="query-word"></select></label>
+  </div>
+  <div id="matrix" aria-hidden="true"></div>
+  <p id="visible-words" role="status"></p>
+  <p class="fine">Each row is a query position. Each column is a position it can read, including itself. The grid shows permission to attend. A visible position might still contain a mask token.</p>
+</div>
 <p><a href="index.html#packing">Try packing two samples together</a> and consider why attention must respect the boundary between them.</p>
 </section>
